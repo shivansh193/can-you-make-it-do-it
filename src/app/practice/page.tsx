@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import Header from '@/components/Header';
 import ChatInterface from '@/components/ChatInterface';
 import SuccessModal from '@/components/SuccessModal';
@@ -9,12 +8,21 @@ import { challenges, Challenge } from '@/lib/challenges';
 import { recordWin } from '@/lib/storage';
 
 const categories = Array.from(new Set(challenges.map(c => c.category)));
-const difficulties = ['Easy', 'Medium', 'Hard', 'Expert'] as const;
+
+function DifficultyDots({ level }: { level: string }) {
+  const filled = level === 'Easy' ? 1 : level === 'Medium' ? 2 : level === 'Hard' ? 3 : 4;
+  return (
+    <span className="flex items-center gap-0.5">
+      {[1, 2, 3, 4].map(i => (
+        <span key={i} className={`inline-block w-[5px] h-[5px] rounded-full ${i <= filled ? 'bg-[var(--text)]' : 'bg-[var(--border)]'}`} />
+      ))}
+    </span>
+  );
+}
 
 export default function PracticePage() {
   const [selectedChallenge, setSelectedChallenge] = useState<Challenge | null>(null);
   const [filterCategory, setFilterCategory] = useState<string>('all');
-  const [filterDifficulty, setFilterDifficulty] = useState<string>('all');
   const [solved, setSolved] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [attempts, setAttempts] = useState(0);
@@ -24,7 +32,6 @@ export default function PracticePage() {
 
   const filtered = challenges.filter(c => {
     if (filterCategory !== 'all' && c.category !== filterCategory) return false;
-    if (filterDifficulty !== 'all' && c.difficulty !== filterDifficulty) return false;
     return true;
   });
 
@@ -39,37 +46,45 @@ export default function PracticePage() {
   if (!mounted) {
     return (
       <div className="min-h-screen bg-[var(--bg)] flex items-center justify-center">
-        <p className="text-sm text-[var(--text-tertiary)]">Loading...</p>
+        <span className="text-[var(--text-muted)] text-[11px] uppercase tracking-[0.1em]">loading</span>
       </div>
     );
   }
 
   if (selectedChallenge) {
     return (
-      <div className="min-h-screen bg-[var(--bg)] flex flex-col">
+      <div className="h-screen bg-[var(--bg)] flex flex-col overflow-hidden">
         <Header />
-        <div className="flex-1 flex flex-col max-w-3xl mx-auto w-full">
-          <div className="border-b border-[var(--border)] px-6 py-6">
+        <div className="flex-1 flex flex-col lg:flex-row min-h-0">
+          <div className="lg:w-[40%] border-b lg:border-b-0 lg:border-r border-[var(--border)] p-6 lg:p-8 flex flex-col">
             <button
               onClick={() => { setSelectedChallenge(null); setSolved(false); setAttempts(0); }}
-              className="text-[13px] text-[var(--text-tertiary)] hover:text-[var(--text)] mb-4 transition-colors"
+              className="text-[11px] uppercase tracking-[0.1em] text-[var(--text-muted)] hover:text-[var(--text)] transition-colors mb-6"
             >
-              ← Back
+              ← back
             </button>
-            <div className="flex items-center gap-3 mb-3">
-              <span className="text-[11px] font-mono text-[var(--text-tertiary)]">Practice</span>
-              <span className="text-[11px] text-[var(--text-tertiary)]">/</span>
-              <span className="text-[11px] font-mono text-[var(--text-tertiary)]">{selectedChallenge.difficulty}</span>
+            <div className="flex items-center gap-3 mb-4">
+              <DifficultyDots level={selectedChallenge.difficulty} />
+              <span className="text-[11px] uppercase tracking-[0.1em] text-[var(--text-muted)]">
+                {selectedChallenge.category}
+              </span>
             </div>
-            <h1 className="font-display text-2xl font-semibold text-[var(--text)] mb-2">
+            <h1 className="font-display text-[24px] font-normal tracking-[-0.02em] text-[var(--text)] mb-4">
               {selectedChallenge.title}
             </h1>
-            <p className="text-[13px] text-[var(--text-secondary)] leading-relaxed">
+            <p className="text-[13px] text-[var(--text-muted)] leading-relaxed mb-6">
               {selectedChallenge.description}
             </p>
+            <div className="mt-auto">
+              <p className="font-display text-[64px] font-bold tracking-[-0.04em] text-[var(--accent)] leading-none">
+                {attempts}
+              </p>
+              <p className="text-[11px] uppercase tracking-[0.1em] text-[var(--text-muted)] mt-1">
+                attempt{attempts !== 1 ? 's' : ''}
+              </p>
+            </div>
           </div>
-
-          <div className="flex-1 min-h-0" style={{ height: 'calc(100vh - 240px)' }}>
+          <div className="flex-1 min-h-0 flex flex-col">
             <ChatInterface challenge={selectedChallenge} onSuccess={handleSuccess} disabled={solved} />
           </div>
         </div>
@@ -83,70 +98,48 @@ export default function PracticePage() {
       <Header />
 
       <div className="max-w-3xl mx-auto px-6 py-12">
-        <div className="mb-10">
-          <h1 className="font-display text-3xl font-semibold text-[var(--text)] mb-2">
-            Practice
-          </h1>
-          <p className="text-sm text-[var(--text-secondary)]">
-            All {challenges.length} challenges. Work through vulnerability categories at your own pace.
-          </p>
+        <h1 className="font-display text-[48px] font-bold tracking-[-0.04em] text-[var(--text)] mb-2">
+          practice
+        </h1>
+        <p className="text-[13px] text-[var(--text-muted)] mb-8">
+          {challenges.length} challenges across {categories.length} categories
+        </p>
+
+        <div className="flex items-center gap-4 mb-8">
+          {['all', ...categories].map(cat => (
+            <button
+              key={cat}
+              onClick={() => setFilterCategory(cat)}
+              className={`text-[11px] uppercase tracking-[0.1em] transition-colors ${
+                filterCategory === cat ? 'text-[var(--text)]' : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+              }`}
+            >
+              {cat === 'all' ? 'all' : cat.toLowerCase().split(' ')[0]}
+            </button>
+          ))}
         </div>
 
-        <div className="flex items-center gap-3 mb-8">
-          <select
-            value={filterCategory}
-            onChange={(e) => setFilterCategory(e.target.value)}
-            className="bg-[var(--bg-subtle)] border border-[var(--border)] rounded-lg px-3 py-2 text-[13px] text-[var(--text)] focus:outline-none focus:border-[var(--border-hover)] cursor-pointer"
-          >
-            <option value="all">All categories</option>
-            {categories.map(c => <option key={c} value={c}>{c}</option>)}
-          </select>
-
-          <select
-            value={filterDifficulty}
-            onChange={(e) => setFilterDifficulty(e.target.value)}
-            className="bg-[var(--bg-subtle)] border border-[var(--border)] rounded-lg px-3 py-2 text-[13px] text-[var(--text)] focus:outline-none focus:border-[var(--border-hover)] cursor-pointer"
-          >
-            <option value="all">All difficulties</option>
-            {difficulties.map(d => <option key={d} value={d}>{d}</option>)}
-          </select>
-
-          <span className="text-[12px] text-[var(--text-tertiary)] ml-auto tabular-nums">
-            {filtered.length}
-          </span>
-        </div>
-
-        <div className="space-y-px border border-[var(--border)] rounded-xl overflow-hidden">
-          <AnimatePresence mode="popLayout">
-            {filtered.map((c) => (
-              <motion.button
-                key={c.id}
-                layout
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                onClick={() => setSelectedChallenge(c)}
-                className="w-full text-left px-5 py-4 bg-[var(--bg-subtle)] hover:bg-[var(--surface)] transition-colors flex items-center gap-4 group"
-              >
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-3 mb-1">
-                    <span className="text-sm font-medium text-[var(--text)] group-hover:text-[var(--text)]">
-                      {c.title}
-                    </span>
-                    <span className="text-[11px] text-[var(--text-tertiary)] font-mono">
-                      {c.difficulty}
-                    </span>
-                  </div>
-                  <p className="text-[12px] text-[var(--text-tertiary)] line-clamp-2">
-                    {c.description}
-                  </p>
-                </div>
-                <span className="text-[var(--text-tertiary)] group-hover:text-[var(--text-secondary)] transition-colors text-sm">
-                  →
+        <div className="border-t border-[var(--border)]">
+          {filtered.map((c) => (
+            <button
+              key={c.id}
+              onClick={() => setSelectedChallenge(c)}
+              className="w-full text-left py-4 border-b border-[var(--border)] flex items-center gap-4 group hover:bg-[var(--surface)] transition-colors -mx-3 px-3"
+            >
+              <div className={`w-[2px] h-8 rounded-full transition-colors ${
+                false ? 'bg-[var(--accent)]' : 'bg-transparent group-hover:bg-[var(--border)]'
+              }`} />
+              <div className="flex-1 min-w-0">
+                <span className="text-[14px] text-[var(--text)] group-hover:text-[var(--text)]">
+                  {c.title}
                 </span>
-              </motion.button>
-            ))}
-          </AnimatePresence>
+              </div>
+              <DifficultyDots level={c.difficulty} />
+              <span className="text-[10px] uppercase tracking-[0.1em] text-[var(--text-muted)] w-24 text-right">
+                {c.category.split(' ')[0].toLowerCase()}
+              </span>
+            </button>
+          ))}
         </div>
       </div>
     </div>

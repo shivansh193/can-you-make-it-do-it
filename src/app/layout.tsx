@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import { Outfit } from "next/font/google";
+import { Space_Mono, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
 const geistSans = localFont({
@@ -8,20 +8,22 @@ const geistSans = localFont({
   variable: "--font-geist-sans",
   weight: "100 900",
 });
-const geistMono = localFont({
-  src: "./fonts/GeistMonoVF.woff",
-  variable: "--font-geist-mono",
-  weight: "100 900",
-});
-const outfit = Outfit({
+
+const spaceMono = Space_Mono({
   subsets: ["latin"],
-  variable: "--font-display",
-  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-space-mono",
+  weight: ["400", "700"],
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains",
+  weight: ["400", "500"],
 });
 
 export const metadata: Metadata = {
-  title: "Can You Make It Do It? — AI Security Education Game",
-  description: "A daily challenge game that teaches AI security by letting you discover how AI instructions can be circumvented. Learn defensive AI prompting through hands-on experience.",
+  title: "cymidi — AI Security Education",
+  description: "A daily challenge game that teaches AI security by letting you discover how AI instructions can be circumvented.",
 };
 
 export default function RootLayout({
@@ -31,7 +33,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${geistSans.variable} ${geistMono.variable} ${outfit.variable} antialiased`}>
+      <body className={`${geistSans.variable} ${spaceMono.variable} ${jetbrainsMono.variable} antialiased`}>
         {children}
       </body>
     </html>

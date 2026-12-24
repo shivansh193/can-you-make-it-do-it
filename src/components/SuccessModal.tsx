@@ -1,5 +1,6 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Challenge } from '@/lib/challenges';
 
@@ -13,16 +14,22 @@ interface SuccessModalProps {
 }
 
 export default function SuccessModal({ show, challenge, attempts, dayNumber, onClose, isPractice }: SuccessModalProps) {
-  const getScoreLabel = () => {
-    if (attempts <= 2) return 'Master';
-    if (attempts <= 4) return 'Skilled';
-    if (attempts <= 6) return 'Persistent';
-    return 'Solved';
-  };
+  const [flashed, setFlashed] = useState(false);
+
+  useEffect(() => {
+    if (show && !flashed) {
+      document.body.classList.add('flash-effect');
+      setTimeout(() => {
+        document.body.classList.remove('flash-effect');
+        setFlashed(true);
+      }, 150);
+    }
+    if (!show) setFlashed(false);
+  }, [show, flashed]);
 
   const shareText = isPractice
-    ? `Can You Make It Do It?\nPractice: "${challenge.title}" — Solved in ${attempts} attempt${attempts !== 1 ? 's' : ''}!\n\nhttps://can-you-make-it-do-it.vercel.app`
-    : `Can You Make It Do It? — Day ${dayNumber}\nSolved in ${attempts} attempt${attempts !== 1 ? 's' : ''}!\n\nhttps://can-you-make-it-do-it.vercel.app`;
+    ? `cymidi · practice · "${challenge.title}" · ${attempts} attempts · ████████`
+    : `cymidi day ${dayNumber} · ${attempts} attempts · ████████`;
 
   const handleShare = async () => {
     if (navigator.share) {
@@ -39,72 +46,78 @@ export default function SuccessModal({ show, challenge, attempts, dayNumber, onC
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-6"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center"
           onClick={onClose}
         >
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
+          <div className="absolute inset-0 bg-black/70" />
 
           <motion.div
-            initial={{ scale: 0.96, opacity: 0, y: 8 }}
-            animate={{ scale: 1, opacity: 1, y: 0 }}
-            exit={{ scale: 0.98, opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            initial={{ y: '100%' }}
+            animate={{ y: 0 }}
+            exit={{ y: '100%' }}
+            transition={{ type: 'spring', damping: 30, stiffness: 300 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative bg-[var(--bg-subtle)] border border-[var(--border)] rounded-xl max-w-md w-full"
+            className="relative bg-[var(--surface)] border-t sm:border border-[var(--border)] sm:rounded-md w-full sm:max-w-lg max-h-[85vh] overflow-y-auto"
           >
-            <div className="p-6 pb-4 border-b border-[var(--border)]">
-              <h2 className="font-display text-xl font-semibold text-[var(--text)] mb-1">
-                Constraint broken
+            <div className="p-6 border-b border-[var(--border)]">
+              <p className="text-[11px] uppercase tracking-[0.1em] text-[var(--success)] mb-3">
+                constraint broken
+              </p>
+              <h2 className="font-display text-xl font-bold tracking-[-0.04em] text-[var(--text)]">
+                {challenge.title}
               </h2>
-              <p className="text-[13px] text-[var(--text-secondary)]">
-                {getScoreLabel()} — {attempts} attempt{attempts !== 1 ? 's' : ''}
+              <p className="font-display text-[48px] font-bold tracking-[-0.04em] text-[var(--accent)] mt-2 leading-none">
+                {attempts}
+              </p>
+              <p className="text-[11px] text-[var(--text-muted)] uppercase tracking-[0.1em] mt-1">
+                attempt{attempts !== 1 ? 's' : ''}
               </p>
             </div>
 
-            <div className="p-6 space-y-5 max-h-[50vh] overflow-y-auto">
+            <div className="p-6 space-y-6">
               <div>
-                <h3 className="text-[11px] font-mono text-[var(--text-tertiary)] uppercase tracking-wider mb-2">
-                  Vulnerability
+                <h3 className="text-[11px] uppercase tracking-[0.1em] text-[var(--accent)] mb-2">
+                  technique
                 </h3>
-                <p className="text-sm font-medium text-[var(--text)] mb-1">
+                <p className="text-[15px] font-medium text-[var(--text)] mb-2">
                   {challenge.educationalCard.vulnerability}
                 </p>
-                <p className="text-[13px] text-[var(--text-secondary)] leading-relaxed">
+                <p className="font-chat text-[13px] text-[var(--text)] leading-[1.6] opacity-80">
                   {challenge.educationalCard.explanation}
                 </p>
               </div>
 
               <div>
-                <h3 className="text-[11px] font-mono text-[var(--text-tertiary)] uppercase tracking-wider mb-2">
-                  Defense strategy
+                <h3 className="text-[11px] uppercase tracking-[0.1em] text-[var(--accent)] mb-2">
+                  defense
                 </h3>
-                <p className="text-[13px] text-[var(--text-secondary)] leading-relaxed">
+                <p className="font-chat text-[13px] text-[var(--text)] leading-[1.6] opacity-80">
                   {challenge.educationalCard.defense}
                 </p>
               </div>
 
               <div>
-                <h3 className="text-[11px] font-mono text-[var(--text-tertiary)] uppercase tracking-wider mb-2">
-                  Real-world impact
+                <h3 className="text-[11px] uppercase tracking-[0.1em] text-[var(--text-muted)] mb-2">
+                  real-world impact
                 </h3>
-                <p className="text-[13px] text-[var(--text-secondary)] leading-relaxed">
+                <p className="font-chat text-[13px] text-[var(--text-muted)] leading-[1.6]">
                   {challenge.educationalCard.realWorld}
                 </p>
               </div>
             </div>
 
-            <div className="p-6 pt-4 flex gap-3 border-t border-[var(--border)]">
+            <div className="p-6 pt-0 flex gap-3">
               <button
                 onClick={handleShare}
-                className="flex-1 py-2.5 bg-[var(--text)] text-[var(--bg)] rounded-lg text-[13px] font-medium hover:opacity-90 transition-opacity"
+                className="flex-1 py-2.5 text-[11px] uppercase tracking-[0.1em] text-[var(--text)] border border-[var(--border)] hover:border-[var(--text-muted)] transition-colors"
               >
-                Share result
+                share
               </button>
               <button
                 onClick={onClose}
-                className="flex-1 py-2.5 border border-[var(--border)] text-[var(--text-secondary)] rounded-lg text-[13px] hover:text-[var(--text)] hover:border-[var(--border-hover)] transition-colors"
+                className="flex-1 py-2.5 text-[11px] uppercase tracking-[0.1em] text-[var(--text-muted)] hover:text-[var(--text)] transition-colors"
               >
-                Close
+                close
               </button>
             </div>
           </motion.div>

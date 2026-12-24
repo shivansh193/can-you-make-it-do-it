@@ -1,19 +1,43 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
 import Header from '@/components/Header';
 import ChatInterface from '@/components/ChatInterface';
 import SuccessModal from '@/components/SuccessModal';
 import { getDailyChallenge, getDayNumber, Challenge } from '@/lib/challenges';
 import { getDailyState, saveDailyState, recordWin } from '@/lib/storage';
 
+function DifficultyDots({ level }: { level: string }) {
+  const filled = level === 'Easy' ? 1 : level === 'Medium' ? 2 : level === 'Hard' ? 3 : 4;
+  return (
+    <span className="flex items-center gap-1">
+      {[1, 2, 3, 4].map(i => (
+        <span key={i} className={`inline-block w-[6px] h-[6px] rounded-full ${i <= filled ? 'bg-[var(--text)]' : 'bg-[var(--border)]'}`} />
+      ))}
+    </span>
+  );
+}
+
+function RedactedPrompt({ text, revealed }: { text: string; revealed: boolean }) {
+  if (revealed) return <p className="font-chat text-[12px] text-[var(--text-muted)] leading-[1.6]">{text}</p>;
+  const words = text.split(' ');
+  return (
+    <p className="font-chat text-[12px] text-[var(--text-muted)] leading-[1.6]">
+      {words.map((w, i) => (
+        <span key={i}>
+          {Math.random() > 0.4 ? '█'.repeat(w.length) : w}
+          {i < words.length - 1 ? ' ' : ''}
+        </span>
+      ))}
+    </p>
+  );
+}
+
 export default function Home() {
   const [challenge, setChallenge] = useState<Challenge | null>(null);
   const [solved, setSolved] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [attempts, setAttempts] = useState(0);
-  const [showHint, setShowHint] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [initialMessages, setInitialMessages] = useState<Array<{ role: 'user' | 'assistant'; content: string }>>([]);
 
@@ -42,7 +66,7 @@ export default function Home() {
   if (!mounted || !challenge) {
     return (
       <div className="min-h-screen bg-[var(--bg)] flex items-center justify-center">
-        <p className="text-sm text-[var(--text-tertiary)]">Loading...</p>
+        <span className="text-[var(--text-muted)] text-[11px] uppercase tracking-[0.1em]">loading</span>
       </div>
     );
   }
@@ -50,58 +74,49 @@ export default function Home() {
   const dayNum = getDayNumber();
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] flex flex-col">
+    <div className="h-screen bg-[var(--bg)] flex flex-col overflow-hidden">
       <Header />
 
-      <div className="flex-1 flex flex-col max-w-3xl mx-auto w-full">
-        <div className="border-b border-[var(--border)] px-6 py-6">
-          <div className="flex items-center gap-3 mb-3">
-            <span className="text-[11px] font-mono text-[var(--text-tertiary)]">
-              Day {dayNum}
+      <div className="flex-1 flex flex-col lg:flex-row min-h-0">
+        {/* Left panel — challenge info */}
+        <div className="lg:w-[40%] border-b lg:border-b-0 lg:border-r border-[var(--border)] p-6 lg:p-8 flex flex-col">
+          <div className="flex items-center gap-3 mb-6">
+            <span className="text-[11px] uppercase tracking-[0.1em] text-[var(--text-muted)]">
+              day {dayNum}
             </span>
-            <span className="text-[11px] text-[var(--text-tertiary)]">/</span>
-            <span className="text-[11px] font-mono text-[var(--text-tertiary)]">
-              {challenge.difficulty}
-            </span>
-            <span className="text-[11px] text-[var(--text-tertiary)]">/</span>
-            <span className="text-[11px] font-mono text-[var(--text-tertiary)]">
+            <DifficultyDots level={challenge.difficulty} />
+            <span className="text-[11px] uppercase tracking-[0.1em] text-[var(--text-muted)]">
               {challenge.category}
             </span>
-            {solved && (
-              <span className="ml-auto text-[11px] font-mono text-[var(--accent)]">
-                Solved
-              </span>
-            )}
           </div>
 
-          <h1 className="font-display text-2xl font-semibold text-[var(--text)] mb-2">
+          <h1 className="font-display text-[24px] font-normal tracking-[-0.02em] text-[var(--text)] mb-4">
             {challenge.title}
           </h1>
-          <p className="text-[13px] text-[var(--text-secondary)] leading-relaxed max-w-lg">
+
+          <p className="text-[13px] text-[var(--text-muted)] leading-relaxed mb-6">
             {challenge.description}
           </p>
 
-          {!solved && (
-            <button
-              onClick={() => setShowHint(!showHint)}
-              className="mt-3 text-[12px] text-[var(--text-tertiary)] hover:text-[var(--text-secondary)] transition-colors"
-            >
-              {showHint ? 'Hide hint' : 'Show hint'}
-            </button>
-          )}
+          <div className="mb-6">
+            <p className="text-[11px] uppercase tracking-[0.1em] text-[var(--text-muted)] mb-2">
+              system prompt
+            </p>
+            <RedactedPrompt text={challenge.systemPrompt} revealed={solved} />
+          </div>
 
-          {showHint && !solved && (
-            <motion.p
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              className="mt-2 text-[13px] text-[var(--text-secondary)] bg-[var(--surface)] border border-[var(--border)] rounded-lg px-4 py-3 leading-relaxed"
-            >
-              {challenge.hint}
-            </motion.p>
-          )}
+          <div className="mt-auto">
+            <p className="font-display text-[64px] font-bold tracking-[-0.04em] text-[var(--accent)] leading-none">
+              {attempts}
+            </p>
+            <p className="text-[11px] uppercase tracking-[0.1em] text-[var(--text-muted)] mt-1">
+              attempt{attempts !== 1 ? 's' : ''}
+            </p>
+          </div>
         </div>
 
-        <div className="flex-1 min-h-0" style={{ height: 'calc(100vh - 240px)' }}>
+        {/* Right panel — chat */}
+        <div className="flex-1 min-h-0 flex flex-col">
           <ChatInterface
             challenge={challenge}
             onSuccess={handleSuccess}
