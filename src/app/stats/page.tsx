@@ -40,36 +40,36 @@ export default function StatsPage() {
           stats
         </h1>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-8 mb-12">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-12">
           {[
             { label: 'played', value: stats.gamesPlayed },
             { label: 'won', value: stats.gamesWon },
             { label: 'win rate', value: `${winRate}%` },
             { label: 'streak', value: stats.currentStreak },
           ].map(s => (
-            <div key={s.label}>
+            <div key={s.label} className="border border-[#27272A] rounded-lg bg-[rgba(39,39,42,0.3)] p-5">
               <p className="font-display text-[36px] font-bold tracking-[-0.04em] text-[var(--text)] leading-none tabular-nums">
                 {s.value}
               </p>
-              <p className="text-[11px] uppercase tracking-[0.1em] text-[var(--text-muted)] mt-1">
+              <p className="text-[11px] uppercase tracking-[0.1em] text-[var(--text-muted)] mt-2">
                 {s.label}
               </p>
             </div>
           ))}
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-8 mb-12">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-12">
           {[
             { label: 'best streak', value: stats.bestStreak },
             { label: 'best score', value: stats.bestScore === Infinity ? '—' : stats.bestScore },
             { label: 'avg attempts', value: avgAttempts },
             { label: 'categories', value: `${stats.techniquesLearned.length}/${categoryProgress.length}` },
           ].map(s => (
-            <div key={s.label}>
+            <div key={s.label} className="border border-[#27272A] rounded-lg bg-[rgba(39,39,42,0.3)] p-5">
               <p className="font-display text-[36px] font-bold tracking-[-0.04em] text-[var(--text)] leading-none tabular-nums">
                 {s.value}
               </p>
-              <p className="text-[11px] uppercase tracking-[0.1em] text-[var(--text-muted)] mt-1">
+              <p className="text-[11px] uppercase tracking-[0.1em] text-[var(--text-muted)] mt-2">
                 {s.label}
               </p>
             </div>
