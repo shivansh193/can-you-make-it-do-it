@@ -21,7 +21,6 @@ export default function Home() {
     setMounted(true);
     const c = getDailyChallenge();
     setChallenge(c);
-
     const saved = getDailyState();
     if (saved && saved.challengeId === c.id) {
       setInitialMessages(saved.messages);
@@ -37,99 +36,121 @@ export default function Home() {
     setShowModal(true);
     recordWin(challenge.id, attemptCount, challenge.category);
     const today = new Date().toISOString().split('T')[0];
-    saveDailyState({
-      challengeId: challenge.id,
-      messages: [],
-      attempts: attemptCount,
-      solved: true,
-      date: today,
-    });
+    saveDailyState({ challengeId: challenge.id, messages: [], attempts: attemptCount, solved: true, date: today });
   };
 
   if (!mounted || !challenge) {
     return (
-      <div className="min-h-screen bg-[var(--bg-primary)] flex items-center justify-center">
-        <div className="text-[var(--accent)] font-mono animate-pulse">LOADING CHALLENGE...</div>
+      <div className="min-h-screen bg-[var(--bg-primary)] flex items-center justify-center grain">
+        <motion.div
+          animate={{ opacity: [0.4, 1, 0.4] }}
+          transition={{ duration: 2, repeat: Infinity }}
+          className="text-[var(--accent)] font-mono text-sm tracking-widest"
+        >
+          INITIALIZING...
+        </motion.div>
       </div>
     );
   }
 
   const dayNum = getDayNumber();
   const stats = getStats();
+  const difficultyConfig = {
+    Easy: { bg: 'rgba(0, 255, 65, 0.06)', text: '#00FF41', border: 'rgba(0, 255, 65, 0.15)' },
+    Medium: { bg: 'rgba(255, 165, 2, 0.06)', text: '#FFA502', border: 'rgba(255, 165, 2, 0.15)' },
+    Hard: { bg: 'rgba(255, 71, 87, 0.06)', text: '#FF4757', border: 'rgba(255, 71, 87, 0.15)' },
+    Expert: { bg: 'rgba(165, 94, 234, 0.06)', text: '#A55EEA', border: 'rgba(165, 94, 234, 0.15)' },
+  };
+  const dc = difficultyConfig[challenge.difficulty];
 
   return (
-    <div className="min-h-screen bg-[var(--bg-primary)] flex flex-col">
+    <div className="min-h-screen bg-[var(--bg-primary)] flex flex-col grain scan-line">
+      {/* Background gradient orbs */}
+      <div className="fixed inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute -top-40 -right-40 w-96 h-96 bg-[var(--accent)] opacity-[0.02] blur-[120px] rounded-full" />
+        <div className="absolute top-1/2 -left-40 w-80 h-80 bg-[#00C9FF] opacity-[0.015] blur-[100px] rounded-full" />
+      </div>
+
       <Header />
 
-      <div className="flex-1 flex flex-col max-w-4xl mx-auto w-full">
-        <div className="border-b border-[var(--border)] p-4 sm:p-6">
+      <div className="flex-1 flex flex-col max-w-4xl mx-auto w-full pt-20">
+        {/* Challenge info bar */}
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="border-b border-[var(--border)] px-4 sm:px-6 py-5"
+        >
           <div className="flex items-start justify-between gap-4">
             <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-3 mb-2">
-                <span className="text-xs font-mono px-2 py-0.5 rounded bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/20">
+              {/* Tags row */}
+              <div className="flex items-center gap-2 mb-3 flex-wrap">
+                <span className="text-[10px] font-mono font-semibold px-2.5 py-1 rounded-md bg-[var(--accent)]/6 text-[var(--accent)] border border-[var(--accent)]/12 tracking-widest">
                   DAY {dayNum}
                 </span>
-                <span className={`text-xs font-mono px-2 py-0.5 rounded border ${
-                  challenge.difficulty === 'Easy' ? 'bg-green-500/10 text-green-400 border-green-500/20' :
-                  challenge.difficulty === 'Medium' ? 'bg-yellow-500/10 text-yellow-400 border-yellow-500/20' :
-                  challenge.difficulty === 'Hard' ? 'bg-orange-500/10 text-orange-400 border-orange-500/20' :
-                  'bg-red-500/10 text-red-400 border-red-500/20'
-                }`}>
+                <span
+                  className="text-[10px] font-mono font-semibold px-2.5 py-1 rounded-md tracking-widest"
+                  style={{ backgroundColor: dc.bg, color: dc.text, border: `1px solid ${dc.border}` }}
+                >
                   {challenge.difficulty.toUpperCase()}
                 </span>
-                <span className="text-xs font-mono text-[var(--text-tertiary)]">
+                <span className="text-[10px] font-mono text-[var(--text-tertiary)] tracking-wider">
                   {challenge.category}
                 </span>
+
+                {stats.currentStreak > 0 && (
+                  <span className="text-[10px] font-mono text-[var(--warning)]/70 ml-auto">
+                    🔥 {stats.currentStreak}
+                  </span>
+                )}
               </div>
-              <h1 className="text-xl sm:text-2xl font-bold font-mono text-[var(--text-primary)] mb-1">
+
+              {/* Title */}
+              <h1 className="text-lg sm:text-xl font-bold tracking-tight text-[var(--text-primary)] mb-1">
                 {challenge.title}
               </h1>
-              <p className="text-sm text-[var(--text-secondary)]">
+              <p className="text-[13px] text-[var(--text-secondary)] leading-relaxed">
                 {challenge.description}
               </p>
+
+              {/* Hint toggle */}
+              {!solved && (
+                <button
+                  onClick={() => setShowHint(!showHint)}
+                  className="mt-3 text-[10px] font-mono text-[var(--text-tertiary)] hover:text-[var(--text-secondary)] transition-colors tracking-wider uppercase"
+                >
+                  {showHint ? '◿ Hide hint' : '▹ Show hint'}
+                </button>
+              )}
+
+              {showHint && !solved && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  className="mt-2 px-3 py-2.5 rounded-lg border overflow-hidden"
+                  style={{ backgroundColor: 'rgba(255, 165, 2, 0.04)', borderColor: 'rgba(255, 165, 2, 0.1)' }}
+                >
+                  <p className="text-xs font-mono text-[var(--warning)]/80 leading-relaxed">
+                    💡 {challenge.hint}
+                  </p>
+                </motion.div>
+              )}
             </div>
 
             {solved && (
               <motion.div
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                className="flex-shrink-0 w-12 h-12 rounded-full bg-[var(--accent)]/10 border border-[var(--accent)]/30 flex items-center justify-center"
+                initial={{ scale: 0, rotate: -180 }}
+                animate={{ scale: 1, rotate: 0 }}
+                transition={{ type: 'spring', damping: 12 }}
+                className="flex-shrink-0 w-14 h-14 rounded-2xl bg-[var(--accent)]/6 border border-[var(--accent)]/15 flex items-center justify-center glow-sm"
               >
                 <span className="text-2xl">🔓</span>
               </motion.div>
             )}
           </div>
+        </motion.div>
 
-          <div className="flex items-center gap-4 mt-3">
-            {!solved && (
-              <button
-                onClick={() => setShowHint(!showHint)}
-                className="text-xs font-mono text-[var(--text-tertiary)] hover:text-[var(--text-secondary)] transition-colors"
-              >
-                {showHint ? '▼ HIDE HINT' : '▶ SHOW HINT'}
-              </button>
-            )}
-            {stats.currentStreak > 0 && (
-              <span className="text-xs font-mono text-[var(--text-tertiary)]">
-                🔥 {stats.currentStreak} day streak
-              </span>
-            )}
-          </div>
-
-          {showHint && !solved && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              className="mt-3 p-3 rounded-lg bg-[var(--warning)]/5 border border-[var(--warning)]/20"
-            >
-              <p className="text-xs font-mono text-[var(--warning)]">
-                💡 {challenge.hint}
-              </p>
-            </motion.div>
-          )}
-        </div>
-
-        <div className="flex-1 min-h-0" style={{ height: 'calc(100vh - 300px)' }}>
+        {/* Chat area */}
+        <div className="flex-1 min-h-0" style={{ height: 'calc(100vh - 240px)' }}>
           <ChatInterface
             challenge={challenge}
             onSuccess={handleSuccess}
