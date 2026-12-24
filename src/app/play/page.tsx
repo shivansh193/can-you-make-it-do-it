@@ -12,7 +12,7 @@ function DifficultyDots({ level }: { level: string }) {
   return (
     <span className="flex items-center gap-1">
       {[1, 2, 3, 4].map(i => (
-        <span key={i} className={`inline-block w-[6px] h-[6px] rounded-full ${i <= filled ? 'bg-[var(--text)]' : 'bg-[var(--border)]'}`} />
+        <span key={i} className={`inline-block w-[7px] h-[7px] rounded-full ${i <= filled ? 'bg-[var(--accent)]' : 'bg-[var(--border)]'}`} />
       ))}
     </span>
   );
@@ -79,7 +79,7 @@ export default function Home() {
 
       <div className="flex-1 flex flex-col lg:flex-row min-h-0">
         {/* Left panel — challenge info */}
-        <div className="lg:w-[40%] border-b lg:border-b-0 lg:border-r border-[var(--border)] p-6 lg:p-8 flex flex-col">
+        <div className="lg:w-[40%] border-b lg:border-b-0 lg:border-r border-[rgba(167,139,250,0.15)] p-6 lg:p-8 flex flex-col">
           <div className="flex items-center gap-3 mb-6">
             <span className="text-[11px] uppercase tracking-[0.1em] text-[var(--text-muted)]">
               day {dayNum}

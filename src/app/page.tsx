@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
+import Header from '@/components/Header';
 import { getDayNumber } from '@/lib/challenges';
 
 function FadeIn({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) {
@@ -29,17 +30,18 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-[var(--bg)]">
+      <Header />
       <div className="max-w-[800px] mx-auto px-6">
 
         {/* Hero */}
-        <section className="pt-32 pb-28">
+        <section className="pt-20 sm:pt-28 pb-20 sm:pb-28">
           <FadeIn>
-            <h1 className="font-display text-[96px] font-bold tracking-[-0.05em] text-[var(--text)] leading-[0.9] mb-6">
+            <h1 className="font-display text-[clamp(2.5rem,8vw,5rem)] font-bold tracking-[0.15em] text-[#FAFAFA] leading-[0.9] mb-6">
               cymidi
             </h1>
           </FadeIn>
           <FadeIn delay={0.1}>
-            <p className="text-[20px] tracking-[0.05em] text-[#A1A1AA] mb-4">
+            <p className="text-[clamp(0.875rem,2vw,1.125rem)] tracking-[0.3em] text-[#A1A1AA] mb-4 uppercase">
               can you make it do it
             </p>
           </FadeIn>
@@ -142,11 +144,20 @@ export default function LandingPage() {
         </section>
 
         {/* Stats */}
-        <section className="pb-16 text-center">
+        <section className="pb-20">
           <FadeIn>
-            <p className="font-display text-[11px] text-[var(--text-muted)] tracking-[0.05em]">
-              32 challenges · 5 categories · 4 difficulty levels
-            </p>
+            <div className="flex justify-between border border-[var(--border)] rounded-md px-6 py-5">
+              {[
+                { value: '32', label: 'challenges' },
+                { value: '5', label: 'categories' },
+                { value: '4', label: 'difficulty levels' },
+              ].map(s => (
+                <div key={s.label} className="text-center">
+                  <p className="font-display text-[24px] font-bold text-[var(--accent)] leading-none mb-1">{s.value}</p>
+                  <p className="text-[11px] uppercase tracking-[0.1em] text-[var(--text-muted)]">{s.label}</p>
+                </div>
+              ))}
+            </div>
           </FadeIn>
         </section>
 

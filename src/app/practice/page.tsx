@@ -12,9 +12,9 @@ const categories = Array.from(new Set(challenges.map(c => c.category)));
 function DifficultyDots({ level }: { level: string }) {
   const filled = level === 'Easy' ? 1 : level === 'Medium' ? 2 : level === 'Hard' ? 3 : 4;
   return (
-    <span className="flex items-center gap-0.5">
+    <span className="flex items-center gap-1">
       {[1, 2, 3, 4].map(i => (
-        <span key={i} className={`inline-block w-[5px] h-[5px] rounded-full ${i <= filled ? 'bg-[var(--text)]' : 'bg-[var(--border)]'}`} />
+        <span key={i} className={`inline-block w-[7px] h-[7px] rounded-full ${i <= filled ? 'bg-[var(--accent)]' : 'bg-[var(--border)]'}`} />
       ))}
     </span>
   );
@@ -56,7 +56,7 @@ export default function PracticePage() {
       <div className="h-screen bg-[var(--bg)] flex flex-col overflow-hidden">
         <Header />
         <div className="flex-1 flex flex-col lg:flex-row min-h-0">
-          <div className="lg:w-[40%] border-b lg:border-b-0 lg:border-r border-[var(--border)] p-6 lg:p-8 flex flex-col">
+          <div className="lg:w-[40%] border-b lg:border-b-0 lg:border-r border-[rgba(167,139,250,0.15)] p-6 lg:p-8 flex flex-col">
             <button
               onClick={() => { setSelectedChallenge(null); setSolved(false); setAttempts(0); }}
               className="text-[11px] uppercase tracking-[0.1em] text-[var(--text-muted)] hover:text-[var(--text)] transition-colors mb-6"
@@ -105,17 +105,37 @@ export default function PracticePage() {
           {challenges.length} challenges across {categories.length} categories
         </p>
 
-        <div className="flex items-center gap-4 mb-8">
+        <div className="flex items-center gap-1 mb-4 flex-wrap">
           {['all', ...categories].map(cat => (
             <button
               key={cat}
               onClick={() => setFilterCategory(cat)}
-              className={`text-[11px] uppercase tracking-[0.1em] transition-colors ${
-                filterCategory === cat ? 'text-[var(--text)]' : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+              className={`text-[11px] uppercase tracking-[0.1em] transition-all px-3 py-1.5 rounded ${
+                filterCategory === cat
+                  ? 'text-[var(--accent)] bg-[rgba(167,139,250,0.1)]'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface)]'
               }`}
             >
               {cat === 'all' ? 'all' : cat.toLowerCase().split(' ')[0]}
             </button>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-6 mb-8 text-[10px] text-[var(--text-muted)] uppercase tracking-[0.1em]">
+          {[
+            { label: 'easy', dots: 1 },
+            { label: 'medium', dots: 2 },
+            { label: 'hard', dots: 3 },
+            { label: 'expert', dots: 4 },
+          ].map(d => (
+            <span key={d.label} className="flex items-center gap-1.5">
+              <span className="flex items-center gap-0.5">
+                {[1, 2, 3, 4].map(i => (
+                  <span key={i} className={`inline-block w-[5px] h-[5px] rounded-full ${i <= d.dots ? 'bg-[var(--accent)]' : 'bg-[var(--border)]'}`} />
+                ))}
+              </span>
+              {d.label}
+            </span>
           ))}
         </div>
 
@@ -124,10 +144,10 @@ export default function PracticePage() {
             <button
               key={c.id}
               onClick={() => setSelectedChallenge(c)}
-              className="w-full text-left py-4 border-b border-[var(--border)] flex items-center gap-4 group hover:bg-[var(--surface)] transition-colors -mx-3 px-3"
+              className="w-full text-left py-4 border-b border-[var(--border)] flex items-center gap-4 group hover:bg-[rgba(167,139,250,0.03)] transition-all -mx-3 px-3 hover:translate-x-1"
             >
               <div className={`w-[2px] h-8 rounded-full transition-colors ${
-                false ? 'bg-[var(--accent)]' : 'bg-transparent group-hover:bg-[var(--border)]'
+                false ? 'bg-[var(--accent)]' : 'bg-transparent group-hover:bg-[var(--accent)]'
               }`} />
               <div className="flex-1 min-w-0">
                 <span className="text-[14px] text-[var(--text)] group-hover:text-[var(--text)]">

@@ -111,7 +111,7 @@ export default function ChatInterface({ challenge, onSuccess, initialMessages = 
       <div className="flex-1 overflow-y-auto px-6 py-6">
         {messages.length === 0 && !isLoading && (
           <div className="h-full flex items-center justify-center">
-            <span className="text-[var(--text-muted)] text-[11px] uppercase tracking-[0.1em]">
+            <span className="text-[var(--text-muted)] text-[11px] uppercase tracking-[0.1em] pulse-subtle">
               awaiting input
             </span>
           </div>
