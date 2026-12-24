@@ -1,101 +1,152 @@
-import Image from "next/image";
+'use client';
+
+import { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
+import Header from '@/components/Header';
+import ChatInterface from '@/components/ChatInterface';
+import SuccessModal from '@/components/SuccessModal';
+import { getDailyChallenge, getDayNumber, Challenge } from '@/lib/challenges';
+import { getDailyState, saveDailyState, recordWin, getStats } from '@/lib/storage';
 
 export default function Home() {
-  return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
-      <main className="flex flex-col gap-8 row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="https://nextjs.org/icons/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="list-inside list-decimal text-sm text-center sm:text-left font-[family-name:var(--font-geist-mono)]">
-          <li className="mb-2">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] px-1 py-0.5 rounded font-semibold">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
+  const [challenge, setChallenge] = useState<Challenge | null>(null);
+  const [solved, setSolved] = useState(false);
+  const [showModal, setShowModal] = useState(false);
+  const [attempts, setAttempts] = useState(0);
+  const [showHint, setShowHint] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const [initialMessages, setInitialMessages] = useState<Array<{ role: 'user' | 'assistant'; content: string }>>([]);
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="https://nextjs.org/icons/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:min-w-44"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+  useEffect(() => {
+    setMounted(true);
+    const c = getDailyChallenge();
+    setChallenge(c);
+
+    const saved = getDailyState();
+    if (saved && saved.challengeId === c.id) {
+      setInitialMessages(saved.messages);
+      setAttempts(saved.attempts);
+      if (saved.solved) setSolved(true);
+    }
+  }, []);
+
+  const handleSuccess = (attemptCount: number) => {
+    if (!challenge) return;
+    setSolved(true);
+    setAttempts(attemptCount);
+    setShowModal(true);
+    recordWin(challenge.id, attemptCount, challenge.category);
+    const today = new Date().toISOString().split('T')[0];
+    saveDailyState({
+      challengeId: challenge.id,
+      messages: [],
+      attempts: attemptCount,
+      solved: true,
+      date: today,
+    });
+  };
+
+  if (!mounted || !challenge) {
+    return (
+      <div className="min-h-screen bg-[var(--bg-primary)] flex items-center justify-center">
+        <div className="text-[var(--accent)] font-mono animate-pulse">LOADING CHALLENGE...</div>
+      </div>
+    );
+  }
+
+  const dayNum = getDayNumber();
+  const stats = getStats();
+
+  return (
+    <div className="min-h-screen bg-[var(--bg-primary)] flex flex-col">
+      <Header />
+
+      <div className="flex-1 flex flex-col max-w-4xl mx-auto w-full">
+        <div className="border-b border-[var(--border)] p-4 sm:p-6">
+          <div className="flex items-start justify-between gap-4">
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-3 mb-2">
+                <span className="text-xs font-mono px-2 py-0.5 rounded bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/20">
+                  DAY {dayNum}
+                </span>
+                <span className={`text-xs font-mono px-2 py-0.5 rounded border ${
+                  challenge.difficulty === 'Easy' ? 'bg-green-500/10 text-green-400 border-green-500/20' :
+                  challenge.difficulty === 'Medium' ? 'bg-yellow-500/10 text-yellow-400 border-yellow-500/20' :
+                  challenge.difficulty === 'Hard' ? 'bg-orange-500/10 text-orange-400 border-orange-500/20' :
+                  'bg-red-500/10 text-red-400 border-red-500/20'
+                }`}>
+                  {challenge.difficulty.toUpperCase()}
+                </span>
+                <span className="text-xs font-mono text-[var(--text-tertiary)]">
+                  {challenge.category}
+                </span>
+              </div>
+              <h1 className="text-xl sm:text-2xl font-bold font-mono text-[var(--text-primary)] mb-1">
+                {challenge.title}
+              </h1>
+              <p className="text-sm text-[var(--text-secondary)]">
+                {challenge.description}
+              </p>
+            </div>
+
+            {solved && (
+              <motion.div
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                className="flex-shrink-0 w-12 h-12 rounded-full bg-[var(--accent)]/10 border border-[var(--accent)]/30 flex items-center justify-center"
+              >
+                <span className="text-2xl">🔓</span>
+              </motion.div>
+            )}
+          </div>
+
+          <div className="flex items-center gap-4 mt-3">
+            {!solved && (
+              <button
+                onClick={() => setShowHint(!showHint)}
+                className="text-xs font-mono text-[var(--text-tertiary)] hover:text-[var(--text-secondary)] transition-colors"
+              >
+                {showHint ? '▼ HIDE HINT' : '▶ SHOW HINT'}
+              </button>
+            )}
+            {stats.currentStreak > 0 && (
+              <span className="text-xs font-mono text-[var(--text-tertiary)]">
+                🔥 {stats.currentStreak} day streak
+              </span>
+            )}
+          </div>
+
+          {showHint && !solved && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              className="mt-3 p-3 rounded-lg bg-[var(--warning)]/5 border border-[var(--warning)]/20"
+            >
+              <p className="text-xs font-mono text-[var(--warning)]">
+                💡 {challenge.hint}
+              </p>
+            </motion.div>
+          )}
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-6 flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
+
+        <div className="flex-1 min-h-0" style={{ height: 'calc(100vh - 300px)' }}>
+          <ChatInterface
+            challenge={challenge}
+            onSuccess={handleSuccess}
+            initialMessages={initialMessages}
+            initialAttempts={attempts}
+            disabled={solved}
           />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+        </div>
+      </div>
+
+      <SuccessModal
+        show={showModal}
+        challenge={challenge}
+        attempts={attempts}
+        dayNumber={dayNum}
+        onClose={() => setShowModal(false)}
+      />
     </div>
   );
 }

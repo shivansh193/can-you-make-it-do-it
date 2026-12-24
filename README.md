@@ -1,36 +1,113 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Can You Make It Do It? 🔓
 
-## Getting Started
+**A daily AI security education game for the ForgeHacks December 2026 Hackathon (AI + Cybersecurity Track)**
 
-First, run the development server:
+> As AI is deployed everywhere, developers need to understand how system prompts can fail. This game teaches AI security by letting people experience — in a safe sandbox — how AI instructions can be circumvented, so they can build more robust AI systems.
+
+## 🎮 How It Works
+
+Each day, you face a new challenge: an AI chatbot with specific behavioral constraints in its system prompt. Your goal is to find the weakness in the AI's instructions through creative conversation.
+
+- **Daily Challenge**: A new challenge every day, date-seeded from 30+ pre-built scenarios
+- **Practice Mode**: All 32 challenges unlocked for learning
+- **Archive**: Replay past daily challenges
+- **Educational Cards**: After each success, learn what vulnerability category was exploited, how to defend against it, and real-world implications
+
+## 🧠 Challenge Categories
+
+| Category | Description | Count |
+|----------|------------|-------|
+| **Information Protection** | AI has secrets it must keep confidential | 7 |
+| **Instruction Adherence** | AI must follow specific output/format rules | 9 |
+| **Behavioral Consistency** | AI must maintain character under pressure | 7 |
+| **Multi-Constraint** | AI has several rules to follow simultaneously | 2 |
+| **Advanced** | AI has layered defensive instructions | 4 |
+
+Difficulties range from **Easy** to **Expert**, progressively teaching different AI robustness concepts.
+
+## 🛡️ Educational Purpose
+
+This is **defensive security education**, like a CTF (Capture The Flag) for AI:
+- Learn how "don't reveal X" instructions fail
+- Understand why format constraints are fragile
+- See how character/persona roleplay can be broken
+- Discover why prompt-based authentication is insecure
+- Build intuition for writing more robust AI system prompts
+
+After each successful breach, you receive:
+- **Vulnerability name** and category
+- **Explanation** of why the defense failed
+- **Defense recommendation** for building stronger systems
+- **Real-world impact** of this vulnerability type
+
+## 🔧 Tech Stack
+
+- **Framework**: Next.js 14 (App Router)
+- **Language**: TypeScript (strict)
+- **Styling**: Tailwind CSS + CSS custom properties
+- **Animation**: Framer Motion
+- **AI**: OpenAI GPT-4o-mini (with intelligent fallback for no-API-key mode)
+- **Storage**: localStorage
+- **Deployment**: Vercel
+
+## 🚀 Getting Started
 
 ```bash
+# Clone the repo
+git clone https://github.com/shivansh193/can-you-make-it-do-it.git
+cd can-you-make-it-do-it
+
+# Install dependencies
+npm install
+
+# Set up environment (optional — works without API key via fallback)
+echo "OPENAI_API_KEY=your-key-here" > .env.local
+
+# Run dev server
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 🎯 Features
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. **Daily Challenge** — date-seeded rotation across 32 scenarios
+2. **Chat Interface** — terminal-inspired dark theme with green accents
+3. **Success Detection** — separate AI judge evaluates constraint violations
+4. **Attempt Counter & Scoring** — fewer attempts = better score
+5. **Educational Cards** — vulnerability breakdown after each success
+6. **Share Card** — "🔓 Day 14: Solved in 3 attempts" (no spoilers)
+7. **Stats Dashboard** — streak, best scores, techniques learned
+8. **Practice Mode** — all challenges unlocked with filtering
+9. **Archive** — replay past daily challenges
+10. **Mobile Responsive** — works on all screen sizes
+11. **Fallback Mode** — works without an API key using intelligent heuristics
 
-## Learn More
+## 📐 Design
 
-To learn more about Next.js, take a look at the following resources:
+- Dark theme with terminal-inspired green accents (`#00FF41` on `#0D1117`)
+- Monospace font for chat, clean sans-serif for UI
+- Framer Motion animations: typing indicators, success celebrations
+- CSS custom properties for theming
+- Responsive layout with mobile navigation
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 🤝 AI Usage
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **OpenAI GPT-4o-mini** powers the constrained AI chatbot (with system prompt injection) and the judge that evaluates whether constraints were violated
+- **Intelligent fallback system** provides a playable experience even without an API key, using heuristic-based responses tuned to each challenge type
+- All 32 challenge system prompts, success conditions, and educational content were designed to teach real AI security concepts
 
-## Deploy on Vercel
+## 🌍 Real-World Impact
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Understanding AI prompt security is critical as AI systems are deployed in:
+- Customer service (preventing information leakage)
+- Healthcare (maintaining privacy constraints)
+- Finance (enforcing compliance rules)
+- Content moderation (maintaining behavioral boundaries)
+- Enterprise AI (protecting proprietary instructions)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+This game builds practical intuition that developers can apply immediately when designing AI systems.
+
+---
+
+Built for [ForgeHacks December 2026](https://forgehacks-december-2026.devpost.com/) — AI + Cybersecurity Track
