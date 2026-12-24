@@ -7,7 +7,7 @@ export default function Header() {
   const pathname = usePathname();
 
   const links = [
-    { href: '/', label: 'daily' },
+    { href: '/play', label: 'daily' },
     { href: '/practice', label: 'practice' },
     { href: '/archive', label: 'archive' },
     { href: '/stats', label: 'stats' },
