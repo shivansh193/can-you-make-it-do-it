@@ -39,26 +39,26 @@ export default function LandingPage() {
             </h1>
           </FadeIn>
           <FadeIn delay={0.1}>
-            <p className="text-[20px] tracking-[0.05em] text-[#71717A] mb-4">
+            <p className="text-[20px] tracking-[0.05em] text-[#A1A1AA] mb-4">
               can you make it do it
             </p>
           </FadeIn>
           <FadeIn delay={0.15}>
-            <p className="text-[16px] text-[var(--text-muted)] leading-relaxed max-w-lg mb-8">
+            <p className="text-[16px] text-[#A1A1AA] leading-relaxed max-w-lg mb-8">
               A daily AI security challenge. Find the weakness. Learn the defense.
             </p>
           </FadeIn>
           <FadeIn delay={0.2}>
             <Link
               href="/play"
-              className="text-[var(--accent)] text-[16px] hover:underline underline-offset-4 transition-colors"
+              className="inline-flex items-center gap-2 text-[var(--bg)] bg-[var(--accent)] px-6 py-3 rounded-md font-display text-[14px] font-bold tracking-[-0.02em] hover:opacity-90 transition-opacity"
             >
-              Today&apos;s challenge →
+              Play Today&apos;s Challenge →
             </Link>
           </FadeIn>
           {mounted && (
             <FadeIn delay={0.25}>
-              <p className="font-display text-[11px] text-[#3F3F46] mt-6 tracking-[0.05em]">
+              <p className="font-display text-[11px] text-[#52525B] mt-6 tracking-[0.05em]">
                 Day {dayNum}
               </p>
             </FadeIn>
@@ -152,8 +152,12 @@ export default function LandingPage() {
 
         {/* Footer */}
         <footer className="pb-12 text-center">
-          <p className="text-[11px] text-[#3F3F46]">
-            Built for ForgeHacks 2026 · AI + Cybersecurity
+          <p className="text-[11px] text-[#52525B]">
+            An AI security education game ·{' '}
+            <a href="https://github.com/shivansh193/can-you-make-it-do-it" target="_blank" rel="noopener noreferrer" className="text-[var(--accent)] hover:underline">
+              GitHub
+            </a>
+            {' '}· Built for ForgeHacks 2026
           </p>
         </footer>
 

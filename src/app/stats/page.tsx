@@ -104,13 +104,14 @@ export default function StatsPage() {
         </div>
 
         {stats.gamesPlayed === 0 && (
-          <div className="mt-12 text-center py-12">
-            <p className="text-[var(--text-muted)] text-[13px] mb-4">No games played yet.</p>
+          <div className="mt-12 text-center py-16 border border-[var(--border)] rounded-md">
+            <p className="font-display text-[20px] text-[var(--text)] mb-2">No challenges completed yet</p>
+            <p className="text-[var(--text-muted)] text-[13px] mb-6">Complete your first challenge to see your stats here.</p>
             <a
-              href="/"
-              className="text-[11px] uppercase tracking-[0.1em] text-[var(--accent)] hover:text-[var(--text)] transition-colors"
+              href="/play"
+              className="inline-flex items-center gap-2 text-[var(--bg)] bg-[var(--accent)] px-5 py-2.5 rounded-md font-display text-[13px] font-bold tracking-[-0.02em] hover:opacity-90 transition-opacity"
             >
-              start today&apos;s challenge →
+              Play Today&apos;s Challenge →
             </a>
           </div>
         )}
