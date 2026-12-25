@@ -74,7 +74,8 @@ export default function Home() {
   const dayNum = getDayNumber();
 
   return (
-    <div className="h-screen bg-[var(--bg)] flex flex-col overflow-hidden">
+    <div className="h-screen bg-[var(--bg)] flex flex-col overflow-hidden" style={{ animation: 'fadeIn 0.4s ease-out' }}>
+      <style>{`@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }`}</style>
       <Header />
 
       <div className="flex-1 flex flex-col lg:flex-row min-h-0">
