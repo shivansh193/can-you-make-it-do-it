@@ -248,7 +248,7 @@ export default function LandingPage() {
                 { value: 5, label: 'categories', suffix: '' },
                 { value: 4, label: 'difficulty tiers', suffix: '' },
               ].map(s => (
-                <div key={s.label} className="bg-[var(--bg)] py-8 text-center">
+                <div key={s.label} className="bg-[var(--bg)] py-8 text-center transition-colors duration-200 hover:bg-[var(--surface)]">
                   <p className="font-display text-[32px] font-bold text-[var(--accent)] leading-none mb-2">
                     <CountUp target={s.value} />{s.suffix}
                   </p>
