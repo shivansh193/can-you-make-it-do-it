@@ -165,7 +165,7 @@ export default function ChatInterface({ challenge, onSuccess, initialMessages = 
         <div ref={messagesEndRef} />
       </div>
 
-      <div className="border-t border-[var(--border)] px-6 py-3 flex items-center gap-4">
+      <div className="border-t border-[var(--border)] px-6 py-3 flex items-center gap-4 focus-within:border-[var(--accent)] focus-within:shadow-[0_0_20px_rgba(167,139,250,0.15)] transition-all duration-300">
         <form onSubmit={handleSubmit} className="flex-1">
           <input
             ref={inputRef}

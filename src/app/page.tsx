@@ -115,7 +115,7 @@ export default function LandingPage() {
           <FadeIn delay={0.4}>
             <Link
               href="/play"
-              className="group inline-flex items-center gap-3 text-[var(--bg)] bg-[var(--accent)] px-7 py-3.5 font-display text-[13px] font-bold tracking-[0.05em] uppercase hover:shadow-[0_0_30px_rgba(167,139,250,0.3)] transition-all duration-300"
+              className="group inline-flex items-center gap-3 text-[var(--bg)] bg-[var(--accent)] px-7 py-3.5 font-display text-[13px] font-bold tracking-[0.05em] uppercase hover:shadow-[0_0_30px_rgba(167,139,250,0.3)] transition-all duration-300 glow-pulse"
             >
               <span className="inline-block w-2 h-2 bg-[var(--bg)] rounded-full group-hover:animate-pulse" />
               Play Today&apos;s Challenge

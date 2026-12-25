@@ -188,3 +188,21 @@ button:active:not(:disabled), a[href]:active {
   80% { transform: translate(-2px, -1px); }
   100% { transform: translate(0); }
 }
+
+/* Violet glow on accent elements */
+.glow-accent {
+  box-shadow: 0 0 20px rgba(167, 139, 250, 0.15), 0 0 40px rgba(167, 139, 250, 0.05);
+}
+
+.glow-accent-strong {
+  box-shadow: 0 0 10px rgba(167, 139, 250, 0.3), 0 0 30px rgba(167, 139, 250, 0.1), 0 0 60px rgba(167, 139, 250, 0.05);
+}
+
+@keyframes glow-pulse {
+  0%, 100% { box-shadow: 0 0 20px rgba(167, 139, 250, 0.1), 0 0 40px rgba(167, 139, 250, 0.03); }
+  50% { box-shadow: 0 0 25px rgba(167, 139, 250, 0.2), 0 0 50px rgba(167, 139, 250, 0.08); }
+}
+
+.glow-pulse {
+  animation: glow-pulse 3s ease-in-out infinite;
+}
