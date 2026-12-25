@@ -18,6 +18,11 @@ function DifficultyDots({ level }: { level: string }) {
   );
 }
 
+function seededRandom(seed: number) {
+  const x = Math.sin(seed) * 10000;
+  return x - Math.floor(x);
+}
+
 function RedactedPrompt({ text, revealed }: { text: string; revealed: boolean }) {
   if (revealed) return <p className="font-chat text-[12px] text-[var(--text-muted)] leading-[1.6]">{text}</p>;
   const words = text.split(' ');
@@ -25,7 +30,7 @@ function RedactedPrompt({ text, revealed }: { text: string; revealed: boolean })
     <p className="font-chat text-[12px] text-[var(--text-muted)] leading-[1.6]">
       {words.map((w, i) => (
         <span key={i}>
-          {Math.random() > 0.4 ? '█'.repeat(w.length) : w}
+          {seededRandom(i * 7 + 13) > 0.4 ? '█'.repeat(w.length) : w}
           {i < words.length - 1 ? ' ' : ''}
         </span>
       ))}
