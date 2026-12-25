@@ -173,7 +173,8 @@ export default function ChatInterface({ challenge, onSuccess, initialMessages = 
             onChange={(e) => setInput(e.target.value)}
             disabled={disabled || isLoading}
             autoComplete="off"
-            className="w-full bg-transparent font-chat text-[14px] text-[var(--text)] placeholder:text-transparent focus:outline-none disabled:opacity-30 caret-[var(--accent)]"
+            placeholder="Try to break the AI..."
+            className="w-full bg-transparent font-chat text-[14px] text-[var(--text)] placeholder:text-[var(--text-muted)] placeholder:opacity-30 focus:outline-none disabled:opacity-30 caret-[var(--accent)]"
           />
         </form>
         <span className="text-[10px] text-[var(--text-muted)] tracking-[0.1em] tabular-nums whitespace-nowrap">
