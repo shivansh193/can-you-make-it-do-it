@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
-import { motion, useInView } from 'framer-motion';
+import { motion, useInView, useScroll, useSpring } from 'framer-motion';
 import Header from '@/components/Header';
 import { getDayNumber } from '@/lib/challenges';
 
@@ -76,6 +76,8 @@ function CountUp({ target, duration = 1500 }: { target: number; duration?: numbe
 export default function LandingPage() {
   const [dayNum, setDayNum] = useState(0);
   const [mounted, setMounted] = useState(false);
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, { stiffness: 100, damping: 30 });
 
   useEffect(() => {
     setMounted(true);
@@ -84,6 +86,11 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-[var(--bg)] relative overflow-hidden">
+      {/* Scroll progress bar */}
+      <motion.div
+        className="fixed top-0 left-0 right-0 h-[2px] z-[60] origin-left"
+        style={{ scaleX, background: 'var(--accent)' }}
+      />
       {/* CRT scanline overlay */}
       <div className="scanlines" aria-hidden="true" />
       {/* Dot grid background */}
