@@ -152,7 +152,7 @@ export default function LandingPage() {
               { num: '03', cmd: 'learn', text: 'See what failed, why it failed, and how to defend against it' },
             ].map((step, i) => (
               <FadeIn key={step.num} delay={i * 0.1}>
-                <div className="group flex items-start gap-4 py-4 px-5 border border-transparent hover:border-[var(--border)] hover:bg-[var(--surface)] transition-all duration-200 -mx-5">
+                <div className="group flex items-start gap-4 py-4 px-5 border border-transparent hover:border-[var(--accent)]/20 hover:bg-[var(--surface)] hover:shadow-[0_0_16px_rgba(167,139,250,0.08)] transition-all duration-300 -mx-5">
                   <span className="font-chat text-[11px] text-[var(--accent)] mt-1 opacity-40 shrink-0">
                     {step.num}
                   </span>
@@ -178,7 +178,7 @@ export default function LandingPage() {
             </p>
           </FadeIn>
           <FadeIn delay={0.1}>
-            <div className="border border-[var(--border)] overflow-hidden bg-[var(--surface)]">
+            <div className="border border-[var(--border)] overflow-hidden bg-[var(--surface)] hover:border-[var(--accent)]/30 hover:shadow-[0_0_24px_rgba(167,139,250,0.1)] transition-all duration-300">
               {/* Terminal header */}
               <div className="flex items-center gap-2 px-4 py-2.5 bg-[var(--bg)] border-b border-[var(--border)]">
                 <div className="flex gap-1.5">
