@@ -211,3 +211,15 @@ button:active:not(:disabled), a[href]:active {
 .glow-pulse {
   animation: glow-pulse 3s ease-in-out infinite;
 }
+
+@keyframes gradientShift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.animated-gradient-bg {
+  background: radial-gradient(ellipse at 20% 50%, rgba(167, 139, 250, 0.06) 0%, transparent 50%),
+              radial-gradient(ellipse at 80% 50%, rgba(167, 139, 250, 0.04) 0%, transparent 50%);
+  background-size: 200% 200%;
+  animation: gradientShift 8s ease-in-out infinite;
+}

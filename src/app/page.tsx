@@ -100,7 +100,7 @@ export default function LandingPage() {
       <div className="max-w-[800px] mx-auto px-6 relative z-10">
 
         {/* Hero */}
-        <section className="pt-24 sm:pt-36 pb-24 sm:pb-32">
+        <section className="pt-24 sm:pt-36 pb-24 sm:pb-32 animated-gradient-bg">
           <FadeIn>
             <div className="relative inline-block">
               <h1 className="glitch-text font-display text-[clamp(3rem,10vw,6rem)] font-bold tracking-[0.15em] text-[#FAFAFA] leading-[0.9] mb-2" data-text="cymidi">
