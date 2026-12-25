@@ -51,6 +51,30 @@ export default function SuccessModal({ show, challenge, attempts, dayNumber, onC
         >
           <div className="absolute inset-0 bg-black/70" />
 
+          {/* Victory particle burst */}
+          <div className="absolute inset-0 pointer-events-none overflow-hidden">
+            {Array.from({ length: 24 }).map((_, i) => (
+              <motion.div
+                key={i}
+                initial={{
+                  opacity: 1,
+                  x: '50vw',
+                  y: '50vh',
+                  scale: 1,
+                }}
+                animate={{
+                  opacity: 0,
+                  x: `${50 + (Math.random() - 0.5) * 80}vw`,
+                  y: `${50 + (Math.random() - 0.5) * 80}vh`,
+                  scale: 0,
+                }}
+                transition={{ duration: 1.2 + Math.random() * 0.6, ease: 'easeOut' }}
+                className="absolute w-1 h-1 rounded-full"
+                style={{ background: i % 3 === 0 ? 'var(--accent)' : i % 3 === 1 ? 'var(--success)' : '#fff' }}
+              />
+            ))}
+          </div>
+
           <motion.div
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
