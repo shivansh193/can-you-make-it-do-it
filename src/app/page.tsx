@@ -116,7 +116,7 @@ export default function LandingPage() {
           </FadeIn>
           <FadeIn delay={0.3}>
             <p className="text-[15px] text-[#71717A] leading-relaxed max-w-md mb-10 font-chat">
-              A daily AI security challenge. Find the weakness.<br />Learn the defense.
+              Every day, an AI is given strict rules. Your job: craft a prompt that tricks it into breaking them. A daily prompt-injection puzzle — the Wordle of AI security.
             </p>
           </FadeIn>
           <FadeIn delay={0.4}>
