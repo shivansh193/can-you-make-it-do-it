@@ -125,7 +125,7 @@ export default function LandingPage() {
           {mounted && (
             <FadeIn delay={0.5}>
               <p className="font-chat text-[11px] text-[#3F3F46] mt-8 tracking-[0.1em] uppercase">
-                // day {dayNum}
+                {'// '}day {dayNum}
               </p>
             </FadeIn>
           )}
